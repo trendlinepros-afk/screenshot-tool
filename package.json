@@ -1,9 +1,9 @@
 {
-  "name": "zirtola-shot",
-  "productName": "Zirtola Shot",
-  "version": "0.2.6",
+  "name": "screenshot-tool",
+  "productName": "Screenshot Tool",
+  "version": "0.3.0",
   "description": "Lightshot-style screenshot and screen-recording tool for Windows",
-  "author": "Zirtola",
+  "author": "Screenshot Tool",
   "license": "MIT",
   "main": "dist/electron/main.js",
   "private": true,

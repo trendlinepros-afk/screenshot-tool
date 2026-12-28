@@ -50,15 +50,15 @@ export function Settings() {
   const [update, setUpdate] = useState<UpdateCheckResult | null>(null);
 
   useEffect(() => {
-    window.zirtola.getSettings().then(setSettings);
-    window.zirtola.getVersion().then(setVersion);
+    window.screenshotTool.getSettings().then(setSettings);
+    window.screenshotTool.getVersion().then(setVersion);
     // A check may have started before this window loaded (tray menu) — pull
     // the last known status so it isn't lost.
-    window.zirtola.getLastUpdateStatus().then((last) => {
+    window.screenshotTool.getLastUpdateStatus().then((last) => {
       if (last) setUpdate((prev) => prev ?? last);
     });
     // Merge so latestVersion/releaseNotes survive 'downloading' progress events.
-    return window.zirtola.onUpdateStatus((res) =>
+    return window.screenshotTool.onUpdateStatus((res) =>
       setUpdate((prev) => ({ ...(prev ?? {}), ...res }))
     );
   }, []);
@@ -66,7 +66,7 @@ export function Settings() {
   if (!settings) return null;
 
   const patch = async (p: Partial<AppSettings>) => {
-    const next = await window.zirtola.setSettings(p);
+    const next = await window.screenshotTool.setSettings(p);
     setSettings(next);
   };
 
@@ -77,7 +77,7 @@ export function Settings() {
           Z
         </div>
         <div>
-          <h1 className="text-lg font-semibold">Zirtola Shot</h1>
+          <h1 className="text-lg font-semibold">Screenshot Tool</h1>
           <p className="text-xs text-neutral-400">Settings</p>
         </div>
       </header>
@@ -94,7 +94,7 @@ export function Settings() {
             <button
               className="rounded-md border border-neutral-700 px-2.5 py-1 text-sm hover:border-neutral-500"
               onClick={async () => {
-                const folder = await window.zirtola.pickFolder();
+                const folder = await window.screenshotTool.pickFolder();
                 if (folder) patch({ autoSaveFolder: folder });
               }}
             >
@@ -200,7 +200,7 @@ export function Settings() {
       </Section>
 
       <Section title="Startup">
-        <Row label="Launch Zirtola Shot on Windows login">
+        <Row label="Launch Screenshot Tool on Windows login">
           <Toggle
             checked={settings.launchOnStartup}
             onChange={(launchOnStartup) => patch({ launchOnStartup })}
@@ -213,7 +213,7 @@ export function Settings() {
           <button
             className="rounded-md bg-brand px-3 py-1.5 text-sm font-medium text-white hover:bg-brand-dark disabled:opacity-50"
             disabled={update?.status === 'checking' || update?.status === 'downloading'}
-            onClick={() => window.zirtola.checkForUpdates()}
+            onClick={() => window.screenshotTool.checkForUpdates()}
           >
             {update?.status === 'checking' ? 'Checking…' : 'Check for updates'}
           </button>
@@ -251,7 +251,7 @@ export function Settings() {
             ) : (
               <button
                 className="mt-2 rounded-md bg-brand px-3 py-1.5 text-sm font-medium text-white hover:bg-brand-dark"
-                onClick={() => window.zirtola.downloadUpdate()}
+                onClick={() => window.screenshotTool.downloadUpdate()}
               >
                 Download &amp; install
               </button>
@@ -263,7 +263,7 @@ export function Settings() {
             <p className="text-sm">Update downloaded. Restart to install.</p>
             <button
               className="mt-2 rounded-md bg-green-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-green-500"
-              onClick={() => window.zirtola.quitAndInstall()}
+              onClick={() => window.screenshotTool.quitAndInstall()}
             >
               Restart now
             </button>
@@ -272,7 +272,7 @@ export function Settings() {
       </Section>
 
       <footer className="pb-2 pt-1 text-center text-xs text-neutral-500">
-        Zirtola Shot v{version}
+        Screenshot Tool v{version}
       </footer>
     </div>
   );

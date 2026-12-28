@@ -32,7 +32,7 @@ export function Recorder() {
   const tickTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
-    const unsubInit = window.zirtola.onRecorderInit(async (init) => {
+    const unsubInit = window.screenshotTool.onRecorderInit(async (init) => {
       initRef.current = init;
       try {
         await setup(init);
@@ -44,7 +44,7 @@ export function Recorder() {
       }
     });
     // The global screenshot hotkey doubles as "stop recording".
-    const unsubStop = window.zirtola.onRecorderStop(() => stopAndSave());
+    const unsubStop = window.screenshotTool.onRecorderStop(() => stopAndSave());
     return () => {
       unsubInit();
       unsubStop();
@@ -203,8 +203,8 @@ export function Recorder() {
       const blob = new Blob(chunksRef.current, { type: recorder.mimeType });
       const buffer = await blob.arrayBuffer();
       try {
-        await window.zirtola.saveRecording(buffer);
-        window.zirtola.recordingClosed();
+        await window.screenshotTool.saveRecording(buffer);
+        window.screenshotTool.recordingClosed();
       } catch (err) {
         // Keep the bar open so the failure is visible instead of vanishing.
         setError(err instanceof Error ? err.message : 'Saving the recording failed');
@@ -221,7 +221,7 @@ export function Recorder() {
       recorder.stop();
     }
     cleanup();
-    window.zirtola.recordingClosed();
+    window.screenshotTool.recordingClosed();
   };
 
   const mm = Math.floor(elapsed / 60000);

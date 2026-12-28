@@ -1,6 +1,6 @@
-appId: com.zirtola.shot
-productName: Zirtola Shot
-copyright: Copyright © 2026 Zirtola
+appId: com.trendlinepros.screenshot-tool
+productName: Screenshot Tool
+copyright: Copyright © 2026 Screenshot Tool
 
 directories:
   output: release
@@ -22,7 +22,7 @@ win:
     - target: nsis
       arch: [x64]
   icon: build/icon.png
-  artifactName: ZirtolaShot-Setup-${version}.${ext}
+  artifactName: ScreenshotTool-Setup-${version}.${ext}
 
 nsis:
   oneClick: true

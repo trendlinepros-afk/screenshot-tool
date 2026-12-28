@@ -66,7 +66,7 @@ export function Overlay() {
 
   // ---- init from main process --------------------------------------------
   useEffect(() => {
-    return window.zirtola.onOverlayInit((data) => {
+    return window.screenshotTool.onOverlayInit((data) => {
       setInit(data);
       setSelection(null);
       setShapes([]);
@@ -101,7 +101,7 @@ export function Overlay() {
     // Tell main we've painted (double rAF = after compositing) so the window
     // is revealed with the frozen screen already on it — no dark flash.
     requestAnimationFrame(() =>
-      requestAnimationFrame(() => window.zirtola.overlayReady())
+      requestAnimationFrame(() => window.screenshotTool.overlayReady())
     );
   }, [init]);
 
@@ -194,17 +194,17 @@ export function Overlay() {
     const dataUrl = exportImage('png', 100, extra);
     if (!dataUrl) return;
     setBusy(true);
-    window.zirtola.copyImage(dataUrl);
+    window.screenshotTool.copyImage(dataUrl);
   }, [commitPendingText, exportImage]);
 
   const doSave = useCallback(async () => {
     if (stateRef.current.busy) return;
     const extra = commitPendingText();
-    const settings = await window.zirtola.getSettings();
+    const settings = await window.screenshotTool.getSettings();
     const dataUrl = exportImage(settings.imageFormat, settings.jpgQuality, extra);
     if (!dataUrl) return;
     setBusy(true);
-    await window.zirtola.saveImage(dataUrl, settings.imageFormat);
+    await window.screenshotTool.saveImage(dataUrl, settings.imageFormat);
   }, [commitPendingText, exportImage]);
 
   const doPrint = useCallback(() => {
@@ -213,13 +213,13 @@ export function Overlay() {
     const dataUrl = exportImage('png', 100, extra);
     if (!dataUrl) return;
     setBusy(true);
-    window.zirtola.printImage(dataUrl);
+    window.screenshotTool.printImage(dataUrl);
   }, [commitPendingText, exportImage]);
 
   const doStartRecording = useCallback(() => {
     const { selection: sel, init: cfg } = stateRef.current;
     if (!sel || !cfg || sel.width < 8 || sel.height < 8) return;
-    window.zirtola.startRecording(cfg.displayId, {
+    window.screenshotTool.startRecording(cfg.displayId, {
       x: Math.round(sel.x),
       y: Math.round(sel.y),
       width: Math.round(sel.width),
@@ -235,7 +235,7 @@ export function Overlay() {
         if (et) {
           setEditingText(null);
         } else {
-          window.zirtola.cancelCapture();
+          window.screenshotTool.cancelCapture();
         }
         return;
       }
@@ -548,7 +548,7 @@ export function Overlay() {
           onSave={doSave}
           onPrint={doPrint}
           onRecord={doStartRecording}
-          onCancel={() => window.zirtola.cancelCapture()}
+          onCancel={() => window.screenshotTool.cancelCapture()}
         />
       )}
 

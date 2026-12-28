@@ -76,7 +76,7 @@ function fetchLatestRelease(): Promise<{ tag: string; notes: string } | null> {
       {
         hostname: 'api.github.com',
         path: `/repos/${GITHUB_OWNER}/${GITHUB_REPO}/releases/latest`,
-        headers: { 'User-Agent': 'ZirtolaShot', Accept: 'application/vnd.github+json' },
+        headers: { 'User-Agent': 'ScreenshotTool', Accept: 'application/vnd.github+json' },
       },
       (res) => {
         let body = '';

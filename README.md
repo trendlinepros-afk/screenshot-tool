@@ -1,4 +1,4 @@
-# Zirtola Shot
+# Screenshot Tool
 
 A fast, Lightshot-style **screenshot and screen-recording tool for Windows**, built with
 Electron, React, TypeScript, Vite, and Tailwind.
@@ -16,7 +16,7 @@ clipboard. That's the whole workflow.
 - **Annotations** — pencil, line, arrow, box, and inline text, with a color picker and
   undo (`Ctrl+Z`). Annotations are rendered into the copied/saved image.
 - **Save to file** — PNG (default) or JPG with a quality slider, named
-  `ZirtolaShot_YYYY-MM-DD_HH-mm-ss.png`, into your auto-save folder (or Save As).
+  `ScreenshotTool_YYYY-MM-DD_HH-mm-ss.png`, into your auto-save folder (or Save As).
 - **Screen recording** — draw a box, hit **Rec** on the action bar, and the screen
   un-dims while just those pixels record to MP4 (H.264 via bundled ffmpeg). Press the
   hotkey again (or the stop button) to finish and pick where to save. Pause/resume and
@@ -33,7 +33,7 @@ clipboard. That's the whole workflow.
 
 ## Install
 
-Grab the latest `ZirtolaShot-Setup-x.y.z.exe` from
+Grab the latest `ScreenshotTool-Setup-x.y.z.exe` from
 [Releases](https://github.com/trendlinepros-afk/screenshot-tool/releases) and run it.
 The app starts in the system tray.
 

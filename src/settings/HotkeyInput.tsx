@@ -50,7 +50,7 @@ export function HotkeyInput({ value, onChange }: Props) {
     }
     const accelerator = eventToAccelerator(e);
     if (!accelerator) return; // modifier-only press — keep waiting
-    const result = await window.zirtola.validateHotkey(accelerator);
+    const result = await window.screenshotTool.validateHotkey(accelerator);
     if (!result.ok) {
       setWarning(result.reason ?? 'This hotkey cannot be used.');
       setRecording(false);

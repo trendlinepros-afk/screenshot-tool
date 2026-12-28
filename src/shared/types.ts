@@ -59,7 +59,7 @@ export interface HotkeyValidation {
   reason?: string;
 }
 
-export interface ZirtolaApi {
+export interface ScreenshotToolApi {
   // overlay
   onOverlayInit(cb: (init: OverlayInit) => void): () => void;
   overlayReady(): void;
@@ -90,6 +90,6 @@ export interface ZirtolaApi {
 
 declare global {
   interface Window {
-    zirtola: ZirtolaApi;
+    screenshotTool: ScreenshotToolApi;
   }
 }

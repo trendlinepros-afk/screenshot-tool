@@ -6,7 +6,7 @@ function subscribe<T>(channel: string, cb: (payload: T) => void): () => void {
   return () => ipcRenderer.removeListener(channel, handler);
 }
 
-contextBridge.exposeInMainWorld('zirtola', {
+contextBridge.exposeInMainWorld('screenshotTool', {
   // overlay
   onOverlayInit: (cb: (init: unknown) => void) => subscribe('overlay:init', cb),
   overlayReady: () => ipcRenderer.send('overlay:ready'),

@@ -21,6 +21,7 @@ import {
   timestampedFilename,
 } from './settings';
 import { transcodeToMp4 } from './ffmpeg';
+import { migrateLegacySettings, removeLegacyUpdaterCache } from './legacy';
 import {
   initUpdater,
   checkForUpdates,
@@ -394,8 +395,8 @@ function registerIpc(): void {
     // limits and can't reference file:// images), then print from a hidden
     // window via the system print dialog.
     const stamp = Date.now();
-    const pngPath = path.join(app.getPath('temp'), `zirtola-print-${stamp}.png`);
-    const htmlPath = path.join(app.getPath('temp'), `zirtola-print-${stamp}.html`);
+    const pngPath = path.join(app.getPath('temp'), `screenshot-tool-print-${stamp}.png`);
+    const htmlPath = path.join(app.getPath('temp'), `screenshot-tool-print-${stamp}.html`);
     fs.writeFileSync(pngPath, image.toPNG());
     fs.writeFileSync(
       htmlPath,
@@ -403,7 +404,7 @@ function registerIpc(): void {
         @page { margin: 1cm; }
         html, body { margin: 0; padding: 0; }
         img { width: 100%; }
-      </style></head><body><img src="zirtola-print-${stamp}.png"></body></html>`
+      </style></head><body><img src="screenshot-tool-print-${stamp}.png"></body></html>`
     );
     const printWin = new BrowserWindow({ show: false });
     const cleanup = () => {
@@ -436,7 +437,7 @@ function registerIpc(): void {
   });
 
   ipcMain.handle('record:save', async (_e, buffer: ArrayBuffer) => {
-    const tempWebm = path.join(app.getPath('temp'), `zirtola-${Date.now()}.webm`);
+    const tempWebm = path.join(app.getPath('temp'), `screenshot-tool-${Date.now()}.webm`);
     fs.writeFileSync(tempWebm, Buffer.from(buffer));
     try {
       // Videos always prompt for a destination (defaulting to the auto-save
@@ -540,7 +541,7 @@ function openSettingsWindow(): void {
   settingsWindow = new BrowserWindow({
     width: 560,
     height: 720,
-    title: 'Zirtola Shot — Settings',
+    title: 'Screenshot Tool — Settings',
     icon: appIcon(),
     autoHideMenuBar: true,
     webPreferences: {
@@ -584,7 +585,7 @@ function openAutoSaveFolder(): void {
 function createTray(): void {
   const icon = appIcon().resize({ width: 16, height: 16 });
   tray = new Tray(icon);
-  tray.setToolTip('Zirtola Shot');
+  tray.setToolTip('Screenshot Tool');
   const menu = Menu.buildFromTemplate([
     { label: 'Take screenshot / stop recording', click: () => hotkeyAction() },
     { type: 'separator' },
@@ -611,12 +612,14 @@ function applyLoginItem(): void {
 // ---------------------------------------------------------------------------
 
 app.whenReady().then(() => {
+  migrateLegacySettings();
   registerIpc();
   createTray();
   registerHotkeys();
   prewarmOverlays();
   applyLoginItem();
   initUpdater(() => settingsWindow);
+  removeLegacyUpdaterCache();
 
   screen.on('display-added', prewarmOverlays);
   screen.on('display-removed', prewarmOverlays);
