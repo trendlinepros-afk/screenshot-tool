@@ -51,6 +51,9 @@ Function removeLegacyInstall
   StrCpy $R2 0
   retry:
     IntOp $R2 $R2 + 1
+    # ExecWait only ever sets the error flag, and the registry deletes above
+    # set it when a value does not exist.
+    ClearErrors
     ExecWait '"$PLUGINSDIR\legacy-uninstaller.exe" /S /KEEP_APP_DATA /currentuser --updated _?=$R4' $R3
     IfErrors done
     StrCmp $R3 0 removed
