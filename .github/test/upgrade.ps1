@@ -1,3 +1,4 @@
+param([string]$Scenario)
 $ErrorActionPreference='Stop'
 $fail=0
 function Check($n,$ok){ if($ok){"PASS $n"}else{"FAIL $n";$script:fail++} }
@@ -13,6 +14,7 @@ function RunNew { New-Item -ItemType Directory -Force "$cache\pending" | Out-Nul
   if(-not $p.WaitForExit(180000)){ "installer HUNG"; $script:fail++; $p.Kill() } ; "exit $($p.ExitCode)"; Start-Sleep 12 }
 function RunKeys { (Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run').PSObject.Properties | ? Name -notlike 'PS*' | % { "$($_.Name) = $($_.Value)" } }
 
+if($Scenario -eq "A"){
 "=== A: normal upgrade with old app running"
 InstallOld
 Check 'precondition: old installed+running' ((Test-Path "$oldDir\Zirtola Shot.exe") -and (Get-Process 'Zirtola Shot' -ea 0))
@@ -20,6 +22,7 @@ Check 'precondition: old installed+running' ((Test-Path "$oldDir\Zirtola Shot.ex
 Check 'precondition: old run key' ("$(RunKeys)" -like '*electron.app.Zirtola Shot*')
 Set-Content "$env:APPDATA\Zirtola Shot\settings.json" '{"autoSaveFolder":"C:\\Shots","copyAlsoSave":true,"hotkeyScreenshot":"Ctrl+Shift+9","launchOnStartup":true}'
 RunNew
+Get-ChildItem $oldDir -Recurse -Force -ea 0 | % FullName
 Check 'old folder gone' (-not (Test-Path $oldDir))
 Check 'old uninstall entry gone' (-not (Test-Path "$un\$guid"))
 Check 'old install key gone' (-not (Test-Path "HKCU:\Software\$guid"))
@@ -39,15 +42,17 @@ Start-Process "$newDir\Screenshot Tool.exe" -ArgumentList '--remote-debugging-po
 Check 'old updater cache gone after second launch' (-not (Test-Path $cache))
 node .github/test/bridge.js; Check 'renderer bridge works' ($LASTEXITCODE -eq 0)
 "Leftovers named zirtola:"; Get-ChildItem $env:LOCALAPPDATA,$env:APPDATA,"$env:LOCALAPPDATA\Programs" -Filter *zirtola* | % FullName
-
-"=== B: another program shares the old folder"
 Stop-Process -Name 'Screenshot Tool' -Force; Start-Sleep 2
 Start-Process "$newDir\Uninstall Screenshot Tool.exe" -ArgumentList '/S','/currentuser' -Wait; Start-Sleep 8
 Check 'new uninstalls cleanly' (-not (Test-Path "$newDir\Screenshot Tool.exe"))
+}
+if($Scenario -eq "B"){
+"=== B: another program shares the old folder"
 InstallOld
 Copy-Item C:\Windows\System32\whoami.exe "$oldDir\Other App.exe"
 RunNew
 Check 'other app untouched' (Test-Path "$oldDir\Other App.exe")
 Check 'new installed' (Test-Path "$newDir\Screenshot Tool.exe")
 Check 'old not started at login' ("$(RunKeys)" -notlike '*Zirtola*')
+}
 "FAILURES: $fail"; exit $fail

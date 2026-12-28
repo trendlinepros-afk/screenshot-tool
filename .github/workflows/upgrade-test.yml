@@ -7,7 +7,11 @@ permissions:
 jobs:
   upgrade:
     runs-on: windows-latest
-    timeout-minutes: 25
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        scenario: [A, B]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -17,5 +21,5 @@ jobs:
         shell: bash
       - run: curl -fsSL -o old.exe https://github.com/trendlinepros-afk/screenshot-tool/releases/download/v0.2.6/ZirtolaShot-Setup-0.2.6.exe
         shell: bash
-      - run: .github/test/upgrade.ps1
+      - run: .github/test/upgrade.ps1 -Scenario ${{ matrix.scenario }}
         shell: pwsh
