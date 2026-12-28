@@ -53,10 +53,15 @@ Function removeLegacyInstall
     IntOp $R2 $R2 + 1
     ExecWait '"$PLUGINSDIR\legacy-uninstaller.exe" /S /KEEP_APP_DATA /currentuser --updated _?=$R4' $R3
     IfErrors done
-    StrCmp $R3 0 done
+    StrCmp $R3 0 removed
     IntCmp $R2 5 done 0 done
     Sleep 1000
     Goto retry
+
+  removed:
+  # The uninstaller ran with this as its working directory, so Windows kept the
+  # folder itself. No /r: this only succeeds if it is empty.
+  RMDir "$R4"
 
   done:
   ClearErrors
